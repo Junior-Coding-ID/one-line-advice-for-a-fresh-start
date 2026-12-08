@@ -2,6 +2,8 @@
 // Entrypoint: reads entry.txt next to this file, validates the bounty gate
 // (1-120 chars, exactly one line, ASCII, no leading/trailing whitespace,
 // no trailing newline), then writes the verified line to /output/entry.txt.
+// It also reports the word count and how many characters remain before the
+// 120-char ceiling, so a near-limit line is visible at a glance.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -42,7 +44,11 @@ function main(): void {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(join(outDir, "entry.txt"), raw, "utf8");
   const sha = createHash("sha256").update(raw, "utf8").digest("hex");
-  console.log(`OK chars=${raw.length} sha256=${sha}`);
+  const words = raw.trim().split(/\s+/).filter(Boolean).length;
+  const remaining = GATE_MAX - raw.length;
+  console.log(
+    `OK chars=${raw.length} words=${words} remaining=${remaining} sha256=${sha}`,
+  );
   console.log(raw);
 }
 
