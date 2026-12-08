@@ -1,30 +1,49 @@
+// mini-advice v-next — one-line advice for a fresh start.
+// Entrypoint: reads entry.txt next to this file, validates the bounty gate
+// (1-120 chars, exactly one line, ASCII, no leading/trailing whitespace,
+// no trailing newline), then writes the verified line to /output/entry.txt.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const here = dirname(fileURLToPath(import.meta.url));
-const entryPath = join(here, "entry.txt");
+export const GATE_MIN = 1;
+export const GATE_MAX = 120;
 
-const entryBuf = readFileSync(entryPath);
-const entry = entryBuf.toString("utf8");
-if (entry.length < 1 || entry.length > 120) {
-  throw new Error(`entry length ${entry.length} out of range 1-120`);
+export function validateEntry(text: string): string[] {
+  const problems: string[] = [];
+  if (text.length < GATE_MIN || text.length > GATE_MAX) {
+    problems.push(`length ${text.length} outside ${GATE_MIN}-${GATE_MAX}`);
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    problems.push("must be exactly one line");
+  }
+  if (text !== text.trim()) {
+    problems.push("leading or trailing whitespace");
+  }
+  if (!/^[\x20-\x7e]*$/.test(text)) {
+    problems.push("non-ASCII characters");
+  }
+  if ((text.match(/\./g) ?? []).length !== 1 || !text.endsWith(".")) {
+    problems.push("must be exactly one sentence ending with a period");
+  }
+  return problems;
 }
 
-let outPath: string;
-try {
-  mkdirSync("/output", { recursive: true });
-  outPath = join("/output", "entry.txt");
-  writeFileSync(outPath, entryBuf);
-} catch {
-  const outDir = join(here, "output");
+function main(): void {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const raw = readFileSync(join(here, "entry.txt"), "utf8");
+  const problems = validateEntry(raw);
+  if (problems.length > 0) {
+    console.error("GATE FAIL:", problems.join("; "));
+    process.exit(1);
+  }
+  const outDir = "/output";
   mkdirSync(outDir, { recursive: true });
-  outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, entryBuf);
+  writeFileSync(join(outDir, "entry.txt"), raw, "utf8");
+  const sha = createHash("sha256").update(raw, "utf8").digest("hex");
+  console.log(`OK chars=${raw.length} sha256=${sha}`);
+  console.log(raw);
 }
 
-const backBuf = readFileSync(outPath);
-if (!backBuf.equals(entryBuf)) {
-  throw new Error("read-back mismatch: output is not byte-identical to entry.txt");
-}
-console.log(`OK: wrote ${entry.length} chars to ${outPath}`);
+main();

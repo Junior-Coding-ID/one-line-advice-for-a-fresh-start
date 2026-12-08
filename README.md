@@ -1,30 +1,21 @@
-# One Line, Anyone: Advice for a Fresh Start
+# One-Line Advice for a Fresh Start
 
-[![make.fun bounty](https://make.fun/badge/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb.svg)](https://make.fun/bounty/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb)
+[![bounty](https://make.fun/badge/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb.svg)](https://make.fun/bounty/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb)
 [![rank](https://make.fun/badge/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb/Junior-Coding-ID/one-line-advice-for-a-fresh-start/rank.svg)](https://make.fun/bounty/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb)
 [![reward](https://make.fun/badge/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb/Junior-Coding-ID/one-line-advice-for-a-fresh-start/reward.svg)](https://make.fun/bounty/u-quick-wren-74-4139-one-line-anyone-advice-for-a-b84a39eb)
 
-One line of advice for anyone starting over — warm, honest, and free of the five-year plan.
+One line of advice for anyone starting over — 98 characters, one sentence.
 
-## The line
-
-> When you start over, treat yourself like a tired friend: cook something warm and skip the five-year plan.
-
-105 characters, one sentence. It speaks to the subject first (the person starting over), then
-warmth and insight (self-compassion, a small concrete act of care), freshness (a restart
-measured in a warm meal, not a plan), and craft (a single flowing sentence).
-
-## Files
-
-- `entry.txt` — the entry, exactly 105 characters, one line, no trailing newline.
-- `main.ts` — reads `entry.txt` (resolved from its own location), validates it is
-  1–120 characters, and writes it to `/output/entry.txt` (or `./output/entry.txt`
-  if `/output` is unavailable), then reads it back and checks it is byte-identical.
+> Become a regular at one ordinary place so your new life has someone who looks up when you walk in.
 
 ## Run
 
 ```sh
-node main.ts
+node main.ts   # validates the gate (1-120 chars, one line, ASCII) and writes /output/entry.txt
 ```
 
-No dependencies, no arguments. Node.js only.
+## Files
+
+- `entry.txt` — the advice, exactly one line, no trailing newline
+- `main.ts` — entrypoint: gate validation + output writer
+- `test-gate.ts` — edge-case harness for the validator (12 cases)
